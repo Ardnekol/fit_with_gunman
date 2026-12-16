@@ -64,6 +64,44 @@ const CONFIG = {
     revealEls.forEach(reveal);
   }
 
+  /* ---------- Sideways card rows (phones) ----------
+     On small screens each .swipe group scrolls sideways (see style.css).
+     Add a row of dots under it that shows which card is in view. */
+  $$(".swipe").forEach((row) => {
+    const cards = [...row.children];
+    if (cards.length < 2) return;
+    const dots = document.createElement("div");
+    dots.className = "swipe-dots";
+    const offset = (card) => card.offsetLeft - cards[0].offsetLeft;
+    const buttons = cards.map((card, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `Show card ${i + 1} of ${cards.length}`);
+      b.addEventListener("click", () => row.scrollTo({ left: offset(card), behavior: "smooth" }));
+      dots.appendChild(b);
+      return b;
+    });
+    row.after(dots);
+
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      let current = 0;
+      if (max > 0 && row.scrollLeft >= max - 4) {
+        current = cards.length - 1;
+      } else {
+        let best = Infinity;
+        cards.forEach((card, i) => {
+          const d = Math.abs(offset(card) - row.scrollLeft);
+          if (d < best) { best = d; current = i; }
+        });
+      }
+      buttons.forEach((b, i) => b.classList.toggle("active", i === current));
+    };
+    row.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
   /* ---------- Videos ----------
      Each card looks for videos/video1.mp4 (then .webm, then .mov).
      If a file is found it is shown; otherwise "Coming soon" stays. */

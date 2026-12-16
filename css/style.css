@@ -348,16 +348,6 @@ h1, h2, h3 {
 .video-tag { color: var(--accent); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .video-card h3 { margin-top: 0.4rem; font-size: 1.5rem; }
 
-@media (max-width: 800px) {
-  .video-grid {
-    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%;
-    overflow-x: auto; scroll-snap-type: x mandatory;
-    margin-right: -1.25rem; padding: 0 1.25rem 1rem 0;
-    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
-  }
-  .video-card { scroll-snap-align: start; }
-}
-
 /* ---------- How it works ---------- */
 .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
 .step { position: relative; padding-top: 2rem; border-top: 2px solid var(--line); }
@@ -586,6 +576,50 @@ h1, h2, h3 {
   white-space: nowrap; user-select: none;
 }
 .footer-copy { color: var(--muted); font-size: 0.85rem; }
+
+/* ---------- Sideways card rows on phones ----------
+   Card groups marked .swipe become one row you swipe through,
+   edge to edge, with the next card peeking in. Dots are added by main.js. */
+.swipe-dots { display: none; }
+
+@media (max-width: 800px) {
+  .swipe {
+    display: grid; grid-template-columns: none;
+    grid-auto-flow: column; grid-auto-columns: min(84%, 360px);
+    gap: 0.9rem; align-items: stretch;
+    max-width: none; margin-inline: -1.25rem;
+    padding: 1rem 1.25rem 0.75rem;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > * { scroll-snap-align: start; }
+  /* Cards inside a row just appear; sliding them up would make the row scroll vertically. */
+  .js .swipe > .reveal { opacity: 1; transform: none; }
+  .swipe > .program-card:hover { transform: none; }
+
+  .video-grid.swipe { grid-auto-columns: min(72%, 300px); }
+  .program-card--wide { grid-column: auto; }
+  .step-grid.swipe .step {
+    padding: 1.75rem 1.5rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .step-grid.swipe .step::before { top: 0; left: 1.5rem; }
+  .plan-grid.swipe { padding-top: 1.4rem; }
+  .plan-grid.swipe .plan-card { padding: 2.25rem 1.6rem; }
+  .plan-grid.swipe .plan-pill { left: 1.6rem; }
+
+  .swipe-dots { display: flex; justify-content: center; gap: 0.15rem; margin-top: 0.5rem; }
+  .swipe-dots button {
+    box-sizing: content-box; width: 8px; height: 8px; padding: 8px 5px;
+    border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--line-strong); background-clip: content-box;
+    transition: width 0.3s var(--ease), background-color 0.3s;
+  }
+  .swipe-dots button.active { width: 22px; background-color: var(--accent); }
+}
 
 /* ---------- Scroll reveal ---------- */
 .js .reveal {
